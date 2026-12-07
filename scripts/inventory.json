@@ -1,0 +1,55 @@
+{
+  "source": "api",
+  "hostname": "2a01-5a8-30f-39e5-874d-ce90-1b6-818d.v6.vivacom.bg",
+  "project": "simt",
+  "collected_at": "2026-12-07T14:20:45.361615+00:00",
+  "containers": [
+    {
+      "service": "app",
+      "id": "899668916b807116701bc2f32a3195b6fbae575709ce2f40f3826fa6f6a85507",
+      "name": "app",
+      "image": "simt-app",
+      "state": "running",
+      "started_at": "2026-12-07T12:04:15.189046898Z",
+      "networks": {
+        "simt_test_net": "172.28.0.3"
+      },
+      "ports": []
+    },
+    {
+      "service": "nginx",
+      "id": "6fc8014061f9956fa6e72ede73963a018065f5c4f928fc6eb72dc34da6323771",
+      "name": "nginx",
+      "image": "nginx:alpine",
+      "state": "running",
+      "started_at": "2026-12-07T12:04:15.358980464Z",
+      "networks": {
+        "simt_test_net": "172.28.0.4"
+      },
+      "ports": [
+        {
+          "container_port": "80/tcp",
+          "host_ip": "0.0.0.0",
+          "host_port": "8080"
+        },
+        {
+          "container_port": "80/tcp",
+          "host_ip": "::",
+          "host_port": "8080"
+        }
+      ]
+    },
+    {
+      "service": "redis",
+      "id": "3e42e6d036ff25db5b41babb3474a4510c6e4e3cce08be1d7b35c5e2f1b7b1dd",
+      "name": "redis",
+      "image": "redis:7-alpine",
+      "state": "running",
+      "started_at": "2026-12-07T12:04:15.005878849Z",
+      "networks": {
+        "simt_test_net": "172.28.0.2"
+      },
+      "ports": []
+    }
+  ]
+}

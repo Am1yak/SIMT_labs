@@ -1,0 +1,7 @@
+﻿check_id,check_name,status,details
+1_inventory,Data gather (CLI and API),Done,Host: 2a01-5a8-30f-39e5-874d-ce90-1b6-818d.v6.vivacom.bg; project: simt; containers: 3
+2_network_ports,Audition,Accepted,Only proxy forwarded to host; service and db are isolated.
+3_http_req_1,HTTP request №1,HTTP 200,URL: http://127.0.0.1:8080/ping; time: 5.13 ms; counter: 12240
+4_http_req_2,HTTP request №2,HTTP 200,URL: http://127.0.0.1:8080/ping; time: 3.28 ms; counter: 12241
+5_service_chain,Chain test: nginx -> app -> redis,approved,(HTTP 200): Counter inscreased from 12240 to 12241 (5.13 ms / 3.28 ms).
+6_cli_api_diff,Diff check,identical,Compared 3 containers without diff.
