@@ -1,0 +1,105 @@
+name: monitoring
+
+services:
+  zabbix-db:
+    image: postgres:16-alpine
+    container_name: zabbix-db
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - zabbix_pgdata:/var/lib/postgresql/data
+    networks:
+      - monitoring_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  zabbix-server:
+    image: zabbix/zabbix-server-pgsql:alpine-7.0.32
+    container_name: zabbix-server
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_SERVER_HOST: zabbix-db
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      zabbix-db:
+        condition: service_healthy
+    networks:
+      - monitoring_net
+
+  zabbix-web:
+    image: zabbix/zabbix-web-nginx-pgsql:alpine-7.0.32
+    container_name: zabbix-web
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      ZBX_SERVER_HOST: zabbix-server
+      DB_SERVER_HOST: zabbix-db
+    ports:
+      - "8081:8080"
+    depends_on:
+      zabbix-server:
+        condition: service_started
+      zabbix-db:
+        condition: service_healthy
+    networks:
+      - monitoring_net
+
+  zabbix-agent2:
+    image: zabbix/zabbix-agent2:alpine-7.0.32
+    container_name: zabbix-agent2
+    restart: unless-stopped
+    environment:
+      ZBX_HOSTNAME: "fedora-host"
+      ZBX_SERVER_HOST: "zabbix-server"
+      ZBX_SERVER_ACTIVE: "zabbix-server"
+    group_add:
+      - "${DOCKER_GID}"
+    security_opt:
+      - "label:disable"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on:
+      - zabbix-server
+    networks:
+      - monitoring_net
+
+  snmp-device:
+    image: alpine:3.20
+    container_name: snmp-device
+    restart: unless-stopped
+    command: sh -c "apk add --no-cache net-snmp && exec snmpd -f -Lo -C -c /etc/snmp/custom/snmpd.conf"
+    volumes:
+      - ./snmp:/etc/snmp/custom:ro,z
+    networks:
+      - monitoring_net
+
+  grafana:
+    image: grafana/grafana:12.0.0
+    container_name: grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_INSTALL_PLUGINS=alexanderzobnin-zabbix-app
+    volumes:
+      - grafana_data:/var/lib/grafana
+    networks:
+      - monitoring_net
+
+volumes:
+  zabbix_pgdata:
+  grafana_data:
+
+networks:
+  monitoring_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.29.0.0/24
